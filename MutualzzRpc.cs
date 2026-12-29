@@ -23,6 +23,7 @@ public sealed class MutualzzRpc : IDisposable
   private const int OpcodePing = 3;
   private const int OpcodePong = 4;
   private const int MaxSlots = 10;
+  private const int SlotTimeoutMs = 100;
 
   private static readonly JsonSerializerOptions JsonOptions = new()
   {
@@ -145,7 +146,11 @@ public sealed class MutualzzRpc : IDisposable
   {
     if (!string.IsNullOrWhiteSpace(_options.Path))
     {
-      var stream = await ConnectPathAsync(_options.Path, cancellationToken)
+      var stream = await ConnectPathAsync(
+          _options.Path,
+          _options.ConnectTimeoutMs,
+          cancellationToken
+        )
         .ConfigureAwait(false);
       return (stream, _options.Path);
     }
@@ -156,7 +161,11 @@ public sealed class MutualzzRpc : IDisposable
       var path = PipePath(slot);
       try
       {
-        var stream = await ConnectPathAsync(path, cancellationToken)
+        var stream = await ConnectPathAsync(
+            path,
+            Math.Min(_options.ConnectTimeoutMs, SlotTimeoutMs),
+            cancellationToken
+          )
           .ConfigureAwait(false);
         return (stream, path);
       }
@@ -174,13 +183,14 @@ public sealed class MutualzzRpc : IDisposable
 
   private async Task<Stream> ConnectPathAsync(
     string path,
+    int timeoutMs,
     CancellationToken cancellationToken
   )
   {
     using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(
       cancellationToken
     );
-    timeoutCts.CancelAfter(_options.ConnectTimeoutMs);
+    timeoutCts.CancelAfter(timeoutMs);
     var ct = timeoutCts.Token;
 
     if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))

@@ -11,6 +11,21 @@ public sealed class RpcTimestamps
   public long? End { get; set; }
 }
 
+public sealed class RpcAssets
+{
+  [JsonPropertyName("largeImageUrl")]
+  public string? LargeImageUrl { get; set; }
+
+  [JsonPropertyName("largeText")]
+  public string? LargeText { get; set; }
+
+  [JsonPropertyName("smallImageUrl")]
+  public string? SmallImageUrl { get; set; }
+
+  [JsonPropertyName("smallText")]
+  public string? SmallText { get; set; }
+}
+
 public sealed class RpcActivity
 {
   [JsonPropertyName("name")]
@@ -28,8 +43,14 @@ public sealed class RpcActivity
   [JsonPropertyName("applicationId")]
   public string? ApplicationId { get; set; }
 
+  [JsonPropertyName("url")]
+  public string? Url { get; set; }
+
   [JsonPropertyName("timestamps")]
   public RpcTimestamps? Timestamps { get; set; }
+
+  [JsonPropertyName("assets")]
+  public RpcAssets? Assets { get; set; }
 
   public static RpcActivity Playing(
     string name,

@@ -30,7 +30,7 @@ dotnet build packages/rpc-csharp/Mutualzz.Rpc.csproj
 
 ## Get an application ID
 
-In the Mutualzz app, open **Settings → Applications**, create an application, and copy its ID. Use it as `ClientId`; your activity then shows the application's name and icon.
+In the Mutualzz app, open **User Settings → Developers**, create an application, and copy its ID. Use it as `ClientId`; your activity then shows the application's name and icon.
 
 ## Usage
 
@@ -52,6 +52,21 @@ await rpc.SetActivityAsync(RpcActivity.Playing(
 ));
 
 await rpc.ClearActivityAsync();
+```
+
+An activity can also have a link and pictures. The addresses have to start with `https://`:
+
+```csharp
+await rpc.SetActivityAsync(new RpcActivity
+{
+    Name = "My Game",
+    Url = "https://example.com/my-game",
+    Assets = new RpcAssets
+    {
+        LargeImageUrl = "https://example.com/maps/caves.png",
+        LargeText = "The caves",
+    },
+});
 ```
 
 `MutualzzRpc` implements `IDisposable` — disposing disconnects and clears presence.
